@@ -39,6 +39,8 @@ ProjectSettings/URPProjectSettings.asset
 ProjectSettings/VersionControlSettings.asset
 ProjectSettings/VFXManager.asset
 ProjectSettings/XRSettings.asset
+Assets/UniversalRenderPipelineGlobalSettings.asset
+Assets/UniversalRenderPipelineGlobalSettings.asset.meta
 
 #FMOD Plugin
 # Never ignore DLLs in the FMOD subfolder.
