@@ -1,4 +1,4 @@
-namespace NoysComms
+namespace Noys.Comms
 {
     [System.Flags]
     public enum RaiseFlag

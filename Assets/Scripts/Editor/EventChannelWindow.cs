@@ -4,7 +4,7 @@ using UnityEngine;
 using System.IO;
 using UnityEditor;
 
-namespace NoysComms
+namespace Noys.Comms
 {
     public class EventChannelWindow : EditorWindow
     {

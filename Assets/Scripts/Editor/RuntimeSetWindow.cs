@@ -4,7 +4,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace NoysComms
+namespace Noys.Comms
 {
     public class RuntimeSetWindow : EditorWindow
     {

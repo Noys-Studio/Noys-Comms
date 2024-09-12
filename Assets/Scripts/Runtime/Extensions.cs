@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System;
 
-namespace NoysComms
+namespace Noys.Comms
 {
     public static class Extensions
     {
