@@ -8,37 +8,22 @@
 /MemoryCaptures/
 /UserSettings/
 /sysinfo.txt
+/Packages/manifest.json
+/Packages/packages-lock.json
+/ProjectSettings/ProjectVersion.txt
 
-# Sirenix
+# Plugins
+/Assets/Plugins.meta
 /Assets/Plugins/Sirenix/*
 /Assets/Plugins/Sirenix.meta
+/Assets/TextMesh Pro/*
+/Assets/TextMesh Pro.meta
 
 # Unity Plugin settings
 ProjectSettings/Packages/com.unity.probuilder/Settings.json
 ProjectSettings/Packages/com.unity.progrids/Settings.json
 ProjectSettings/Packages/com.unity.polybrush/Settings.json
-ProjectSettings/AudioManager.asset
-ProjectSettings/ClusterInputManager.asset
-ProjectSettings/DynamicsManager.asset
-ProjectSettings/EditorBuildSettings.asset
-ProjectSettings/EditorSettings.asset
-ProjectSettings/GraphicsSettings.asset
-ProjectSettings/MemorySettings.asset
-ProjectSettings/NavMeshAreas.asset
-ProjectSettings/NetworkManager.asset
-ProjectSettings/PackageManagerSettings.asset
-ProjectSettings/Physics2DSettings.asset
-ProjectSettings/PresetManager.asset
-ProjectSettings/ProjectSettings.asset
-ProjectSettings/QualitySettings.asset
-ProjectSettings/SceneTemplateSettings.asset
-ProjectSettings/TagManager.asset
-ProjectSettings/TimeManager.asset
-ProjectSettings/UnityConnectSettings.asset
-ProjectSettings/URPProjectSettings.asset
-ProjectSettings/VersionControlSettings.asset
-ProjectSettings/VFXManager.asset
-ProjectSettings/XRSettings.asset
+ProjectSettings/*
 Assets/UniversalRenderPipelineGlobalSettings.asset
 Assets/UniversalRenderPipelineGlobalSettings.asset.meta
 
