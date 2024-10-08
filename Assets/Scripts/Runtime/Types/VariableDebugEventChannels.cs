@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Noys.Comms
 {
-    [CreateAssetMenu(menuName = "NoysComms/Variables/DebugEventChannels", fileName = "V_DebugEventChannels")]
+    [CreateAssetMenu(menuName = "NoysComms/Variables/DebugEventChannels",
+        fileName = "V_bool_DebugEventChannels")]
     public class VariableDebugEventChannels : Variable<bool>
     {
     }
