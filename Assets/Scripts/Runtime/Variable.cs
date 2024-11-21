@@ -9,6 +9,7 @@ namespace Noys.Comms
     public class Variable<T> : ScriptableObject
     {
         [SerializeField] protected T _value;
+        [SerializeField] private bool _invokeEventOnChanged = true;
         public bool IsEmpty => _value == null;
 
         public T Value
@@ -16,16 +17,22 @@ namespace Noys.Comms
             get { return _value; }
             set
             {
+                if (_invokeEventOnChanged &&
+                    OnChanged != null &&
+                    _value?.Equals(value) == false)
+                {
+                    OnChanged.Invoke(_value);
+                }
                 _value = value;
-                OnChanged.Invoke(_value);
             }
         }
 
-        public UnityEvent<T> OnChanged;
+        public UnityAction<T> OnChanged;
 
-        private void Awake()
+        [Button("Invoke OnChanged")]
+        private void InvokeOnChanged()
         {
-            if (IsEmpty) _value = default(T);
+            OnChanged?.Invoke(_value);
         }
     }
 }

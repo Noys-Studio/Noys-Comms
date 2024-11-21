@@ -50,6 +50,7 @@ namespace Noys.Comms
             using (StreamWriter outfile = new StreamWriter(path))
             {
                 outfile.WriteLine("using UnityEngine;");
+                outfile.WriteLine("using Noys.Comms;");
                 outfile.WriteLine("");
                 outfile.WriteLine(
                     $"[CreateAssetMenu(menuName = \"NoysComms/Variables/{_type}\", fileName = \"V_{_type}_\")]"
@@ -70,6 +71,7 @@ namespace Noys.Comms
             using (StreamWriter outfile = new StreamWriter(path))
             {
                 outfile.WriteLine("using UnityEngine;");
+                outfile.WriteLine("using Noys.Comms;");
                 outfile.WriteLine("");
                 outfile.WriteLine(
                     $"public class AddToVariable{_uppercase} : AddToVariable<{_type}> {{}}"

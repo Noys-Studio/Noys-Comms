@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 namespace Noys.Comms
@@ -24,6 +25,25 @@ namespace Noys.Comms
 
                 return _debug;
             }
+        }
+
+        /// <summary>
+        /// Gets the name of the class that called RaiseEvent.
+        /// </summary>
+        /// <returns>The name of the calling class.</returns>
+        public static string GetCallerClassName()
+        {
+            // Create a stack trace
+            StackTrace stackTrace = new StackTrace();
+
+            // Get the calling frame (2 levels back to exclude RaiseEvent and the StackTrace getter)
+            StackFrame callerFrame = stackTrace.GetFrame(2);
+
+            // Get the calling method
+            var method = callerFrame.GetMethod();
+
+            // Get the name of the class where the calling method is located
+            return method.DeclaringType?.Name ?? "Unknown";
         }
     }
 }

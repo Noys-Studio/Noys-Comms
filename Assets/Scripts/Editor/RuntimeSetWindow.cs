@@ -32,24 +32,25 @@ namespace Noys.Comms
             if (GUILayout.Button("Generate"))
             {
                 _uppercase = StringFormatting.FirstLetterToUpper(_type);
+                if (!Directory.Exists(_path))
+                {
+                    Directory.CreateDirectory(_path);
+                }
                 CreateRuntimeSet();
                 CreateAddToRuntimeSet();
+                CreateRemoveFromRuntimeSet();
                 AssetDatabase.Refresh();
             }
         }
 
         private void CreateRuntimeSet()
         {
-            if (!Directory.Exists(_path))
-            {
-                Directory.CreateDirectory(_path);
-            }
-
             string path = $"{_path}RuntimeSet{_uppercase}.cs";
             Debug.Log($"Creating RuntimeSet: {path}");
             using (StreamWriter outfile = new StreamWriter(path))
             {
                 outfile.WriteLine("using UnityEngine;");
+                outfile.WriteLine("using Noys.Comms;");
                 outfile.WriteLine("");
                 outfile.WriteLine(
                     $"[CreateAssetMenu(menuName = \"NoysComms/RuntimeSets/{_type}\", fileName = \"RS_{_type}_\")]"
@@ -60,19 +61,30 @@ namespace Noys.Comms
 
         private void CreateAddToRuntimeSet()
         {
-            if (!Directory.Exists(_path))
-            {
-                Directory.CreateDirectory(_path);
-            }
-
             string path = $"{_path}AddToRuntimeSet{_uppercase}.cs";
             Debug.Log($"Creating AddToRuntimeSet: {path}");
             using (StreamWriter outfile = new StreamWriter(path))
             {
                 outfile.WriteLine("using UnityEngine;");
+                outfile.WriteLine("using Noys.Comms;");
                 outfile.WriteLine("");
                 outfile.WriteLine(
                     $"public class AddToRuntimeSet{_uppercase} : AddToRuntimeSet<{_type}> {{}}"
+                );
+            }
+        }
+
+        private void CreateRemoveFromRuntimeSet()
+        {
+            string path = $"{_path}RemoveFromRuntimeSet{_uppercase}.cs";
+            Debug.Log($"Creating RemoveFromRuntimeSet: {path}");
+            using (StreamWriter outfile = new StreamWriter(path))
+            {
+                outfile.WriteLine("using UnityEngine;");
+                outfile.WriteLine("using Noys.Comms;");
+                outfile.WriteLine("");
+                outfile.WriteLine(
+                    $"public class RemoveFromRuntimeSet{_uppercase} : RemoveFromRuntimeSet<{_type}> {{}}"
                 );
             }
         }

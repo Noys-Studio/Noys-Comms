@@ -50,6 +50,7 @@ namespace Noys.Comms
             using (StreamWriter outfile = new StreamWriter(path))
             {
                 outfile.WriteLine("using UnityEngine;");
+                outfile.WriteLine("using Noys.Comms;");
                 outfile.WriteLine("");
                 outfile.WriteLine(
                     $"[CreateAssetMenu(menuName = \"NoysComms/Event Channels/{_type}\", fileName = \"EC_{_type}_\")]"
