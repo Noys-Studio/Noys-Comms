@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-[CreateAssetMenu(menuName = "NoysComms/Event Channels/EventChannelVoid", fileName = "EC_void_")]
+[CreateAssetMenu(menuName = "NoysComms/Event Channels/void", fileName = "EC_void_")]
 public class EventChannelVoid : ScriptableObject
 {
     public bool EventIsDebuggable = false;
