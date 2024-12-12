@@ -27,12 +27,22 @@ namespace Noys.Comms
             }
         }
 
-        public UnityAction<T> OnChanged;
+        private UnityAction<T> OnChanged;
 
         [Button("Invoke OnChanged")]
         private void InvokeOnChanged()
         {
             OnChanged?.Invoke(_value);
+        }
+
+        public void AddListener(UnityAction<T> action)
+        {
+            OnChanged += action;
+        }
+
+        public void RemoveListener(UnityAction<T> action)
+        {
+            OnChanged -= action;
         }
     }
 }
