@@ -14,7 +14,7 @@ namespace Noys.Comms
 		private List<UnityAction<T>> _dynamicListeners = new();
 
 		[Button("Raise Event")]
-		public void RaiseEvent(T value)
+		public void Invoke(T value)
 		{
 			if (DebugEventChannels.Debug.Value &&
 				EventIsDebuggable)

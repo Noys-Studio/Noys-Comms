@@ -14,7 +14,7 @@ public class EventChannelVoid : ScriptableObject
     private List<UnityAction> _dynamicListeners = new();
 
     [Button("Raise Event")]
-    public void RaiseEvent()
+    public void Invoke()
     {
         if (DebugEventChannels.Debug.Value &&
                 EventIsDebuggable)
