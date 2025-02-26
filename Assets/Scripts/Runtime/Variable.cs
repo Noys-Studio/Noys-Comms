@@ -21,7 +21,7 @@ namespace Noys.Comms
                     OnChanged != null &&
                     _value?.Equals(value) == false)
                 {
-                    OnChanged.Invoke(_value);
+                    OnChanged.Invoke(value);
                 }
                 _value = value;
             }
