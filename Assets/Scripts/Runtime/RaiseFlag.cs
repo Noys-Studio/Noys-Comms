@@ -11,6 +11,5 @@ namespace Noys.Comms
         LateUpdate = 1 << 6,
         OnDisable = 1 << 7,
         OnDestroy = 1 << 8,
-        None = 1 << 9
     }
 }
