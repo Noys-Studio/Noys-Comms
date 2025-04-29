@@ -1,19 +1,24 @@
-using Sirenix.OdinInspector;
+﻿using Sirenix.OdinInspector;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Noys.Comms
 {
-	public class EventChannel<T> : ScriptableObject
+	public class EventChannel<T> : ScriptableObject, IEventChannelDebug
 	{
 		public bool EventIsDebuggable = true;
 
 		private UnityAction<T> OnEventRaised;
 		private List<UnityAction<T>> _dynamicListeners = new();
 
-		[Button("Raise Event")]
+        public string ChannelName => name;
+
+        public int ListenerCount => _dynamicListeners.Count;
+
+        [Button("Raise Event")]
 		public void Invoke(T value, object sender = null)
 		{
 #if UNITY_EDITOR
@@ -33,26 +38,29 @@ namespace Noys.Comms
             }
 #endif
 
-			if (OnEventRaised != null)
-				OnEventRaised.Invoke(value);
-		}
+            OnEventRaised?.Invoke(value);
+        }
 
 		public void AddListener(UnityAction<T> action)
 		{
+#if UNITY_EDITOR
 			if (EventIsDebuggable)
 			{
 				_dynamicListeners.Add(action);
 			}
+#endif
 
 			OnEventRaised += action;
 		}
 
 		public void RemoveListener(UnityAction<T> action)
 		{
+#if UNITY_EDITOR
 			if (EventIsDebuggable)
 			{
 				_dynamicListeners.Remove(action);
 			}
+#endif
 
 			OnEventRaised -= action;
 		}
@@ -61,7 +69,16 @@ namespace Noys.Comms
 		public void ClearListeners()
 		{
 			OnEventRaised = null;
+#if UNITY_EDITOR
 			_dynamicListeners.Clear();
+#endif
 		}
-	}
+
+        public List<string> GetListenerDescriptions()
+        {
+            return _dynamicListeners.Select(listener =>
+				$"{listener.Target} → {listener.Method.Name}"
+			).ToList();
+        }
+    }
 }
