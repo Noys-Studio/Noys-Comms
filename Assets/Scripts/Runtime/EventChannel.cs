@@ -14,13 +14,14 @@ namespace Noys.Comms
 		private List<UnityAction<T>> _dynamicListeners = new();
 
 		[Button("Raise Event")]
-		public void Invoke(T value)
+		public void Invoke(T value, object sender = null)
 		{
+#if UNITY_EDITOR
 			if (DebugEventChannels.Debug.Value &&
 				EventIsDebuggable)
 			{
-				Debug.Log($"- EventChannel: {name}; Raised by class: " +
-					$"{DebugEventChannels.GetCallerClassName()}");
+                var senderName = sender != null ? sender.ToString() : DebugEventChannels.GetCallerClassName();
+                Debug.Log($"- EventChannel: {name}; Raised by: {senderName}");
 
 				// Debug all listeners
 				Debug.Log("- Dynamic Listeners:");
@@ -30,6 +31,8 @@ namespace Noys.Comms
 						$" GO and class: {listener.Target}");
                 }
             }
+#endif
+
 			if (OnEventRaised != null)
 				OnEventRaised.Invoke(value);
 		}

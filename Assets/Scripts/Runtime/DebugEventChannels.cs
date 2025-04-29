@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 
+#if UNITY_EDITOR
 namespace Noys.Comms
 {
     public static class DebugEventChannels
@@ -47,3 +48,4 @@ namespace Noys.Comms
         }
     }
 }
+#endif
