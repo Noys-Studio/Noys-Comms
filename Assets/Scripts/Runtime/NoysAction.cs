@@ -7,7 +7,7 @@ namespace Noys.Comms
 {
     public class NoysAction
     {
-        private static Action _action;
+        private Action _action;
 
         public void AddListener(Action unityAction)
         {
@@ -17,6 +17,11 @@ namespace Noys.Comms
         public void RemoveListener(Action unityAction)
         {
             _action -= unityAction;
+        }
+
+        public void RemoveAllListeners()
+        {
+            _action = null; 
         }
 
         public void Invoke()
