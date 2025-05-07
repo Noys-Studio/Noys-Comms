@@ -29,4 +29,29 @@ namespace Noys.Comms
             _action.Invoke();
         }
     }
+
+    public class NoysAction<T>
+    {
+        private Action<T> _action;
+
+        public void AddListener(Action<T> unityAction)
+        {
+            _action += unityAction;
+        }
+
+        public void RemoveListener(Action<T> unityAction)
+        {
+            _action -= unityAction;
+        }
+
+        public void RemoveAllListeners()
+        {
+            _action = null;
+        }
+
+        public void Invoke(T value)
+        {
+            _action.Invoke(value);
+        }
+    }
 }
