@@ -26,7 +26,7 @@ namespace Noys.Comms
 
         public void Invoke()
         {
-            _action.Invoke();
+            _action?.Invoke();
         }
     }
 
@@ -51,7 +51,7 @@ namespace Noys.Comms
 
         public void Invoke(T value)
         {
-            _action.Invoke(value);
+            _action?.Invoke(value);
         }
     }
 }
