@@ -17,13 +17,14 @@ namespace Noys.Comms
             get { return _value; }
             set
             {
+                T lastValue = _value;
+                _value = value;
                 if (_invokeEventOnChanged &&
                     OnChanged != null &&
-                    _value?.Equals(value) == false)
+                    lastValue?.Equals(_value) == false)
                 {
-                    OnChanged.Invoke(value);
+                    OnChanged.Invoke(_value);
                 }
-                _value = value;
             }
         }
 
