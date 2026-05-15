@@ -16,6 +16,7 @@ public class EventChannelVoid : ScriptableObject
     [Button("Raise Event")]
     public void Invoke()
     {
+#if UNITY_EDITOR
         if (DebugEventChannels.Debug.Value &&
                 EventIsDebuggable)
         {
@@ -30,6 +31,7 @@ public class EventChannelVoid : ScriptableObject
                     $" GO and class: {listener.Target}");
             }
         }
+#endif
         if (OnEventRaised != null)
             OnEventRaised.Invoke();
     }
