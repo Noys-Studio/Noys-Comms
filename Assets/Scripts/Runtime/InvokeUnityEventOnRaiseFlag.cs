@@ -3,7 +3,7 @@ using UnityEngine.Events;
 
 namespace Noys.Comms
 {
-    public class CallUnityEventOnRaiseFlag : CallOnRaiseFlag
+    public class InvokeUnityEventOnRaiseFlag : CallOnRaiseFlag
     {
         public UnityEvent Event;
 
