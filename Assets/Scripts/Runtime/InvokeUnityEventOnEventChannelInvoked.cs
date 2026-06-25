@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 
 namespace Noys.Comms {
-    public class CallUnityEventOnEventChannelInvoked : MonoBehaviour
+    public class InvokeUnityEventOnEventChannelInvoked : MonoBehaviour
     {
         [Header("Listening on")]
         [SerializeField]
