@@ -123,17 +123,6 @@ namespace Noys.Comms
             _items.Shuffle();
         }
 
-        /// <summary>
-        /// Counts the number of occurrences of a specific element in the collection.
-        /// </summary>
-        /// <typeparam name="T">The type of elements in the collection.</typeparam>
-        /// <param name="t">The element to count within the collection.</param>
-        /// <returns>The number of times the specified element <paramref name="t"/> appears in the collection.</returns>
-        /// <remarks>
-        /// This method iterates through the collection <c>_items</c> and compares each element to <paramref name="t"/> 
-        /// using the equality operator <c>==</c>. Ensure that the type <typeparamref name="T"/> supports 
-        /// equality comparisons appropriately.
-        /// </remarks>
         public int CountOccurrences(T t)
         {
             int counter = 0;
