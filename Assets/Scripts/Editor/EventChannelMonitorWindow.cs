@@ -14,12 +14,6 @@ namespace Noys.Comms
         private Vector2 _scroll;
         private bool _onlyWithListeners;
 
-        [MenuItem("Noys/NoysComms/Event Channel Monitor")]
-        public static void Open()
-        {
-            GetWindow<EventChannelMonitorWindow>("Event Monitor");
-        }
-
         private void OnEnable()
         {
             FindAllEventChannels();
@@ -89,6 +83,12 @@ namespace Noys.Comms
             }
 
             EditorGUILayout.EndScrollView();
+        }
+
+        [MenuItem("Noys/NoysComms/Event Channel Monitor")]
+        public static void Open()
+        {
+            GetWindow<EventChannelMonitorWindow>("Event Monitor");
         }
 
         // Searching the project is slow, so it's done when the window opens, when assets change,

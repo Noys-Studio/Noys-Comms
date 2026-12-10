@@ -33,11 +33,6 @@ namespace Noys.Comms
         [Tooltip("Fire OnChanged when Value changes.")]
         [SerializeField] private bool _invokeEventOnChanged = true;
 
-        // The value during Play. Never saved, so the asset file doesn't change while playing.
-        [NonSerialized] protected T _currentValue;
-
-        private UnityAction<T> OnChanged;
-
         /// <summary>
         /// The current value. Setting it fires OnChanged if the value is different
         /// (and Invoke Event On Changed is on).
@@ -52,7 +47,7 @@ namespace Noys.Comms
                 if (_invokeEventOnChanged &&
                     !EqualityComparer<T>.Default.Equals(lastValue, value))
                 {
-                    OnChanged?.Invoke(value);
+                    _onChanged?.Invoke(value);
                 }
             }
         }
@@ -89,29 +84,10 @@ namespace Noys.Comms
             set { Value = (T)value; }
         }
 
-        /// <summary>
-        /// Called with the new value whenever Value changes.
-        /// Remember to remove the listener when the listening object is disabled or destroyed.
-        /// </summary>
-        public void AddListener(UnityAction<T> action)
-        {
-            OnChanged += action;
-        }
+        // The value during Play. Never saved, so the asset file doesn't change while playing.
+        [NonSerialized] protected T _currentValue;
 
-        public void RemoveListener(UnityAction<T> action)
-        {
-            OnChanged -= action;
-        }
-
-        public override void ResetToInitialValue()
-        {
-            _currentValue = _initialValue;
-        }
-
-        public override void InvokeOnChanged()
-        {
-            OnChanged?.Invoke(_currentValue);
-        }
+        private UnityAction<T> _onChanged;
 
         // If you override these in a subclass, call base.OnEnable() / base.OnDisable().
         protected virtual void OnEnable()
@@ -133,6 +109,41 @@ namespace Noys.Comms
         }
 
 #if UNITY_EDITOR
+        private void OnValidate()
+        {
+            // The Initial Value was edited in the Inspector. Outside Play, Value follows it.
+            if (!Application.isPlaying)
+            {
+                ResetToInitialValue();
+            }
+        }
+#endif
+
+        /// <summary>
+        /// Called with the new value whenever Value changes.
+        /// Remember to remove the listener when the listening object is disabled or destroyed.
+        /// </summary>
+        public void AddListener(UnityAction<T> action)
+        {
+            _onChanged += action;
+        }
+
+        public void RemoveListener(UnityAction<T> action)
+        {
+            _onChanged -= action;
+        }
+
+        public override void ResetToInitialValue()
+        {
+            _currentValue = _initialValue;
+        }
+
+        public override void InvokeOnChanged()
+        {
+            _onChanged?.Invoke(_currentValue);
+        }
+
+#if UNITY_EDITOR
         private void OnPlayModeStateChanged(PlayModeStateChange state)
         {
             // ExitingEditMode: Play was pressed, and no Awake has run yet. With domain reload off
@@ -141,15 +152,6 @@ namespace Noys.Comms
             // don't see the value from the last session.
             if (state == PlayModeStateChange.ExitingEditMode ||
                 state == PlayModeStateChange.EnteredEditMode)
-            {
-                ResetToInitialValue();
-            }
-        }
-
-        private void OnValidate()
-        {
-            // The Initial Value was edited in the Inspector. Outside Play, Value follows it.
-            if (!Application.isPlaying)
             {
                 ResetToInitialValue();
             }

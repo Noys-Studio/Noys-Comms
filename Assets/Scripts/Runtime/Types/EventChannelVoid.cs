@@ -13,11 +13,11 @@ namespace Noys.Comms
     [CreateAssetMenu(menuName = "NoysComms/Event Channels/void", fileName = "EC_void_")]
     public class EventChannelVoid : EventChannelBase
     {
-        private UnityAction _onEventRaised;
-
         public override Type ValueType => null;
 
         protected override Delegate Listeners => _onEventRaised;
+
+        private UnityAction _onEventRaised;
 
         /// <summary>Fires the channel: calls every listener.</summary>
         public void Invoke()

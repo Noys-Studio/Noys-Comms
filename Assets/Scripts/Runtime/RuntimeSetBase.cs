@@ -23,18 +23,6 @@ namespace Noys.Comms
         /// <summary>The number of items in the set.</summary>
         public abstract int Count { get; }
 
-        /// <summary>Empties the set and fills it with the items of the Copy From set. Fires OnChanged once.</summary>
-        public abstract void CopyFrom();
-
-        /// <summary>Empties the set. Fires OnChanged.</summary>
-        public abstract void Clear();
-
-        /// <summary>Empties the set without firing OnChanged.</summary>
-        protected abstract void ClearItemsSilently();
-
-        /// <summary>Removes every OnChanged listener.</summary>
-        protected abstract void ClearListeners();
-
         // If you override these in a subclass, call base.OnEnable() / base.OnDisable().
         protected virtual void OnEnable()
         {
@@ -55,6 +43,18 @@ namespace Noys.Comms
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
 #endif
         }
+
+        /// <summary>Empties the set and fills it with the items of the Copy From set. Fires OnChanged once.</summary>
+        public abstract void CopyFrom();
+
+        /// <summary>Empties the set. Fires OnChanged.</summary>
+        public abstract void Clear();
+
+        /// <summary>Empties the set without firing OnChanged.</summary>
+        protected abstract void ClearItemsSilently();
+
+        /// <summary>Removes every OnChanged listener.</summary>
+        protected abstract void ClearListeners();
 
 #if UNITY_EDITOR
         private void OnPlayModeStateChanged(PlayModeStateChange state)

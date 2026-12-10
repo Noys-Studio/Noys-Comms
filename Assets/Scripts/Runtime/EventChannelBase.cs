@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -17,9 +18,19 @@ namespace Noys.Comms
     /// </summary>
     public abstract class EventChannelBase : ScriptableObject
     {
+        [FormerlySerializedAs("EventIsDebuggable")]
         [Tooltip("Log every time this channel fires, with who fired it and who is listening. " +
             "Only in the editor, and only while DebugEventChannels is on.")]
-        public bool EventIsDebuggable = true;
+        [SerializeField] private bool _eventIsDebuggable = true;
+
+        /// <summary>
+        /// True to log every time this channel fires (in the editor, while DebugEventChannels is on).
+        /// </summary>
+        public bool EventIsDebuggable
+        {
+            get { return _eventIsDebuggable; }
+            set { _eventIsDebuggable = value; }
+        }
 
         /// <summary>The asset's name.</summary>
         public string ChannelName => name;
@@ -39,6 +50,22 @@ namespace Noys.Comms
 
         /// <summary>The listeners, as one combined delegate. Null when there are none.</summary>
         protected abstract Delegate Listeners { get; }
+
+        // If you override these in a subclass, call base.OnEnable() / base.OnDisable().
+        protected virtual void OnEnable()
+        {
+#if UNITY_EDITOR
+            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+#endif
+        }
+
+        protected virtual void OnDisable()
+        {
+#if UNITY_EDITOR
+            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+#endif
+        }
 
         /// <summary>Removes every listener.</summary>
         public abstract void ClearListeners();
@@ -89,22 +116,6 @@ namespace Noys.Comms
             Debug.Log(listeners.Count == 0
                 ? "- Listeners: none"
                 : "- Listeners:\n-      " + string.Join("\n-      ", listeners), this);
-#endif
-        }
-
-        // If you override these in a subclass, call base.OnEnable() / base.OnDisable().
-        protected virtual void OnEnable()
-        {
-#if UNITY_EDITOR
-            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
-            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
-#endif
-        }
-
-        protected virtual void OnDisable()
-        {
-#if UNITY_EDITOR
-            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
 #endif
         }
 

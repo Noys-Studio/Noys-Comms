@@ -1,92 +1,70 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using UnityEditor;
-using UnityEngine;
 
 namespace Noys.Comms
 {
-    public class RuntimeSetWindow : EditorWindow
+    /// <summary>
+    /// Generates a RuntimeSet type for a class, e.g. "BugSO" → RuntimeSetBugSO.
+    /// For components and interfaces it also generates AddToRuntimeSet and RemoveFromRuntimeSet,
+    /// which add and remove a component of the GameObject.
+    /// Menu: Noys > NoysComms > RuntimeSet > Create New.
+    /// </summary>
+    public class RuntimeSetWindow : TypeGeneratorWindow
     {
-        private string _type;
-        private string _uppercase;
-        private string _path = "Assets/NoysComms/Scripts/Runtime/Types/";
+        protected override string WhatItMakes => "RuntimeSet";
 
         [MenuItem("Noys/NoysComms/RuntimeSet/Create New")]
         public static void ShowWindow()
         {
-            GetWindow(typeof(RuntimeSetWindow));
+            GetWindow<RuntimeSetWindow>("RuntimeSet");
         }
 
-        private void OnGUI()
+        protected override List<TypeScriptGenerator.ScriptTemplate> GetTemplates(
+            TypeScriptGenerator.ParsedType type, out string error, out string note)
         {
-            EditorGUILayout.LabelField("Enter a valid C# type with no spaces");
-            string input = EditorGUILayout.TextField("Type", _type);
-            if (input != null)
-                _type = input.Trim();
-            EditorGUILayout.LabelField("Enter path to RuntimeSet scripts or use default");
-            string path = EditorGUILayout.TextField("Path", _path);
-            if (path != null)
-                _path = path.Trim();
+            error = null;
+            note = null;
 
-            if (GUILayout.Button("Generate"))
+            // RuntimeSet<T> requires T to be a class.
+            if (type.Type.IsValueType)
             {
-                _uppercase = StringFormatting.FirstLetterToUpper(_type);
-                if (!Directory.Exists(_path))
+                error = $"{type.DisplayName} is a value type (a number, bool or struct). " +
+                        "RuntimeSets can only hold classes, e.g. a component or a ScriptableObject.";
+                return null;
+            }
+
+            List<TypeScriptGenerator.ScriptTemplate> templates = new List<TypeScriptGenerator.ScriptTemplate>
+            {
+                new TypeScriptGenerator.ScriptTemplate
                 {
-                    Directory.CreateDirectory(_path);
-                }
-                CreateRuntimeSet();
-                CreateAddToRuntimeSet();
-                CreateRemoveFromRuntimeSet();
-                AssetDatabase.Refresh();
-            }
-        }
+                    ClassPrefix = "RuntimeSet",
+                    BaseClass = "RuntimeSet",
+                    CreateMenuFolder = "NoysComms/RuntimeSets",
+                    AssetPrefix = "RS",
+                },
+            };
 
-        private void CreateRuntimeSet()
-        {
-            string path = $"{_path}RuntimeSet{_uppercase}.cs";
-            Debug.Log($"Creating RuntimeSet: {path}");
-            using (StreamWriter outfile = new StreamWriter(path))
+            // AddToRuntimeSet / RemoveFromRuntimeSet use GetComponent<T>(), which only works for components and interfaces.
+            if (TypeScriptGenerator.CanBeFoundWithGetComponent(type.Type))
             {
-                outfile.WriteLine("using UnityEngine;");
-                outfile.WriteLine("using Noys.Comms;");
-                outfile.WriteLine("");
-                outfile.WriteLine(
-                    $"[CreateAssetMenu(menuName = \"NoysComms/RuntimeSets/{_type}\", fileName = \"RS_{_type}_\")]"
-                );
-                outfile.WriteLine($"public class RuntimeSet{_uppercase} : RuntimeSet<{_type}> {{}}");
+                templates.Add(new TypeScriptGenerator.ScriptTemplate
+                {
+                    ClassPrefix = "AddToRuntimeSet",
+                    BaseClass = "AddToRuntimeSet",
+                });
+                templates.Add(new TypeScriptGenerator.ScriptTemplate
+                {
+                    ClassPrefix = "RemoveFromRuntimeSet",
+                    BaseClass = "RemoveFromRuntimeSet",
+                });
             }
-        }
+            else
+            {
+                note = $"{type.DisplayName} isn't a component, so AddToRuntimeSet and RemoveFromRuntimeSet " +
+                       "aren't generated (they can only add components). Fill the set in the editor or from code.";
+            }
 
-        private void CreateAddToRuntimeSet()
-        {
-            string path = $"{_path}AddToRuntimeSet{_uppercase}.cs";
-            Debug.Log($"Creating AddToRuntimeSet: {path}");
-            using (StreamWriter outfile = new StreamWriter(path))
-            {
-                outfile.WriteLine("using UnityEngine;");
-                outfile.WriteLine("using Noys.Comms;");
-                outfile.WriteLine("");
-                outfile.WriteLine(
-                    $"public class AddToRuntimeSet{_uppercase} : AddToRuntimeSet<{_type}> {{}}"
-                );
-            }
-        }
-
-        private void CreateRemoveFromRuntimeSet()
-        {
-            string path = $"{_path}RemoveFromRuntimeSet{_uppercase}.cs";
-            Debug.Log($"Creating RemoveFromRuntimeSet: {path}");
-            using (StreamWriter outfile = new StreamWriter(path))
-            {
-                outfile.WriteLine("using UnityEngine;");
-                outfile.WriteLine("using Noys.Comms;");
-                outfile.WriteLine("");
-                outfile.WriteLine(
-                    $"public class RemoveFromRuntimeSet{_uppercase} : RemoveFromRuntimeSet<{_type}> {{}}"
-                );
-            }
+            return templates;
         }
     }
 }

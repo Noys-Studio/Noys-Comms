@@ -13,11 +13,11 @@ namespace Noys.Comms
     /// <typeparam name="T">The type of the value sent.</typeparam>
     public class EventChannel<T> : EventChannelBase
     {
-        private UnityAction<T> _onEventRaised;
-
         public override Type ValueType => typeof(T);
 
         protected override Delegate Listeners => _onEventRaised;
+
+        private UnityAction<T> _onEventRaised;
 
         /// <summary>Fires the channel: calls every listener with this value.</summary>
         public void Invoke(T value)

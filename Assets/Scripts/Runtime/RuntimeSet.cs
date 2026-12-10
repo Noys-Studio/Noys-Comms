@@ -29,8 +29,6 @@ namespace Noys.Comms
         [SerializeField]
         protected List<T> _items = new List<T>();
 
-        private UnityAction _onChanged;
-
         /// <summary>
         /// The underlying list of items currently in the set.
         /// Changing it directly does not fire OnChanged; prefer Add, Remove and Clear.
@@ -42,6 +40,8 @@ namespace Noys.Comms
 
         /// <summary>The current number of items in the set.</summary>
         public override int Count => _items == null ? 0 : _items.Count;
+
+        private UnityAction _onChanged;
 
         /// <summary>Called whenever the set is changed (items added, removed, cleared, shuffled, etc.).</summary>
         public void AddListener(UnityAction action)

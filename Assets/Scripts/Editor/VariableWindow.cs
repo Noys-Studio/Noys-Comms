@@ -1,82 +1,57 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using UnityEditor;
-using UnityEngine;
 
 namespace Noys.Comms
 {
-    public class VariableWindow : EditorWindow
+    /// <summary>
+    /// Generates a Variable type for a value type, e.g. "int" → VariableInt.
+    /// For components and interfaces it also generates AddToVariable, which puts a component
+    /// of the GameObject into the Variable.
+    /// Menu: Noys > NoysComms > Variable > Create New.
+    /// </summary>
+    public class VariableWindow : TypeGeneratorWindow
     {
-        private string _uppercase;
-        private string _type;
-        private string _path = "Assets/NoysComms/Scripts/Runtime/Types/";
+        protected override string WhatItMakes => "Variable";
 
         [MenuItem("Noys/NoysComms/Variable/Create New")]
         public static void ShowWindow()
         {
-            GetWindow(typeof(VariableWindow));
+            GetWindow<VariableWindow>("Variable");
         }
 
-        private void OnGUI()
+        protected override List<TypeScriptGenerator.ScriptTemplate> GetTemplates(
+            TypeScriptGenerator.ParsedType type, out string error, out string note)
         {
-            EditorGUILayout.LabelField("Enter a valid C# type with no spaces");
-            string input = EditorGUILayout.TextField("Type", _type);
-            if (input != null)
-                _type = input.Trim();
-            EditorGUILayout.LabelField("Enter path to Variable scripts or use default");
-            string path = EditorGUILayout.TextField("Path", _path);
-            if (path != null)
-                _path = path.Trim();
+            error = null;
+            note = null;
 
-            if (GUILayout.Button("Generate"))
+            List<TypeScriptGenerator.ScriptTemplate> templates = new List<TypeScriptGenerator.ScriptTemplate>
             {
-                _uppercase = StringFormatting.FirstLetterToUpper(_type);
-                CreateVariable();
-                CreateAddToVariable();
-                AssetDatabase.Refresh();
+                new TypeScriptGenerator.ScriptTemplate
+                {
+                    ClassPrefix = "Variable",
+                    BaseClass = "Variable",
+                    CreateMenuFolder = "NoysComms/Variables",
+                    AssetPrefix = "V",
+                },
+            };
+
+            // AddToVariable fills the Variable with GetComponent<T>(), which only works for components and interfaces.
+            if (TypeScriptGenerator.CanBeFoundWithGetComponent(type.Type))
+            {
+                templates.Add(new TypeScriptGenerator.ScriptTemplate
+                {
+                    ClassPrefix = "AddToVariable",
+                    BaseClass = "AddToVariable",
+                });
             }
-        }
-
-        private void CreateVariable()
-        {
-            if (!Directory.Exists(_path))
+            else
             {
-                Directory.CreateDirectory(_path);
-            }
-
-            string path = $"{_path}Variable{_uppercase}.cs";
-            Debug.Log($"Creating Variable: {path}");
-            using (StreamWriter outfile = new StreamWriter(path))
-            {
-                outfile.WriteLine("using UnityEngine;");
-                outfile.WriteLine("using Noys.Comms;");
-                outfile.WriteLine("");
-                outfile.WriteLine(
-                    $"[CreateAssetMenu(menuName = \"NoysComms/Variables/{_type}\", fileName = \"V_{_type}_\")]"
-                );
-                outfile.WriteLine($"public class Variable{_uppercase} : Variable<{_type}> {{}}");
-            }
-        }
-
-        private void CreateAddToVariable()
-        {
-            if (!Directory.Exists(_path))
-            {
-                Directory.CreateDirectory(_path);
+                note = $"{type.DisplayName} isn't a component, so AddToVariable isn't generated " +
+                       "(it can only put components into a Variable).";
             }
 
-            string path = $"{_path}AddToVariable{_uppercase}.cs";
-            Debug.Log($"Creating AddToVariable: {path}");
-            using (StreamWriter outfile = new StreamWriter(path))
-            {
-                outfile.WriteLine("using UnityEngine;");
-                outfile.WriteLine("using Noys.Comms;");
-                outfile.WriteLine("");
-                outfile.WriteLine(
-                    $"public class AddToVariable{_uppercase} : AddToVariable<{_type}> {{}}"
-                );
-            }
+            return templates;
         }
     }
 }

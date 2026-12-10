@@ -14,8 +14,6 @@ namespace Noys.Comms
     /// </summary>
     public static class DebugEventChannels
     {
-        private static VariableDebugEventChannels _debug;
-
         public static VariableDebugEventChannels Debug
         {
             get
@@ -33,6 +31,8 @@ namespace Noys.Comms
                 return _debug;
             }
         }
+
+        private static VariableDebugEventChannels _debug;
 
         /// <summary>
         /// Returns the name of the class that fired the channel: the first class in the call stack
