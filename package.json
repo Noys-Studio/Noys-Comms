@@ -10,5 +10,12 @@
         "scriptable objects",
         "architecture",
         "decoupling"
+    ],
+    "samples": [
+        {
+            "displayName": "Basic Usage",
+            "description": "A small scene where coins, a score keeper and an on-screen panel talk only through an event channel, a Variable and a RuntimeSet, with one UnityEvent wired in the Inspector.",
+            "path": "Samples~/BasicUsage"
+        }
     ]
 }

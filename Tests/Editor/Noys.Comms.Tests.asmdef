@@ -1,0 +1,26 @@
+{
+    "name": "Noys.Comms.Tests",
+    "rootNamespace": "Noys.Comms.Tests",
+    "references": [
+        "Noys.Comms",
+        "Noys.Comms.Editor",
+        "Noys.Comms.Tests.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
