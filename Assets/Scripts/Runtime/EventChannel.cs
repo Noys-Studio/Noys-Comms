@@ -1,84 +1,58 @@
-﻿using Sirenix.OdinInspector;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
+﻿using System;
 using UnityEngine.Events;
 
 namespace Noys.Comms
 {
-	public class EventChannel<T> : ScriptableObject, IEventChannelDebug
-	{
-		public bool EventIsDebuggable = true;
+    /// <summary>
+    /// An event channel that sends one value of type T to every listener.
+    /// Make a channel type for your value with Noys > NoysComms > EventChannel > Create New,
+    /// then create the asset from the Create menu.
+    ///
+    /// Listeners should be added in OnEnable and removed in OnDisable.
+    /// </summary>
+    /// <typeparam name="T">The type of the value sent.</typeparam>
+    public class EventChannel<T> : EventChannelBase
+    {
+        private UnityAction<T> _onEventRaised;
 
-		private UnityAction<T> OnEventRaised;
-		private List<UnityAction<T>> _dynamicListeners = new();
+        public override Type ValueType => typeof(T);
 
-        public string ChannelName => name;
+        protected override Delegate Listeners => _onEventRaised;
 
-        public int ListenerCount => _dynamicListeners.Count;
-
-        [Button("Raise Event")]
-		public void Invoke(T value, object sender = null)
-		{
-#if UNITY_EDITOR
-			if (DebugEventChannels.Debug.Value &&
-				EventIsDebuggable)
-			{
-                var senderName = sender != null ? sender.ToString() : DebugEventChannels.GetCallerClassName();
-                Debug.Log($"- EventChannel: {name}; Raised by: {senderName}");
-
-				// Debug all listeners
-				Debug.Log("- Dynamic Listeners:");
-                foreach (var listener in _dynamicListeners)
-                {
-                    Debug.Log($"-      Method: {listener.Method.Name};" +
-						$" GO and class: {listener.Target}");
-                }
-            }
-#endif
-
-            OnEventRaised?.Invoke(value);
+        /// <summary>Fires the channel: calls every listener with this value.</summary>
+        public void Invoke(T value)
+        {
+            Invoke(value, null);
         }
 
-		public void AddListener(UnityAction<T> action)
-		{
-#if UNITY_EDITOR
-			if (EventIsDebuggable)
-			{
-				_dynamicListeners.Add(action);
-			}
-#endif
-
-			OnEventRaised += action;
-		}
-
-		public void RemoveListener(UnityAction<T> action)
-		{
-#if UNITY_EDITOR
-			if (EventIsDebuggable)
-			{
-				_dynamicListeners.Remove(action);
-			}
-#endif
-
-			OnEventRaised -= action;
-		}
-
-		// Remove all listeners from OnEventRaised
-		public void ClearListeners()
-		{
-			OnEventRaised = null;
-#if UNITY_EDITOR
-			_dynamicListeners.Clear();
-#endif
-		}
-
-        public List<string> GetListenerDescriptions()
+        /// <summary>
+        /// Fires the channel: calls every listener with this value.
+        /// The sender only shows in the debug log; without it, the log finds the calling class itself.
+        /// </summary>
+        public void Invoke(T value, object sender)
         {
-            return _dynamicListeners.Select(listener =>
-				$"{listener.Target} → {listener.Method.Name}"
-			).ToList();
+            LogInvoke(sender, value != null ? value.ToString() : "null");
+            _onEventRaised?.Invoke(value);
+        }
+
+        public void AddListener(UnityAction<T> action)
+        {
+            _onEventRaised += action;
+        }
+
+        public void RemoveListener(UnityAction<T> action)
+        {
+            _onEventRaised -= action;
+        }
+
+        public override void ClearListeners()
+        {
+            _onEventRaised = null;
+        }
+
+        public override void InvokeWithObject(object value)
+        {
+            Invoke(value == null ? default : (T)value, "Inspector");
         }
     }
 }

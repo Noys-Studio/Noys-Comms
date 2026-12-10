@@ -1,11 +1,17 @@
-using System.Collections;
-using System.Collections.Generic;
+#if UNITY_EDITOR
+using System;
 using System.Diagnostics;
 using UnityEngine;
 
-#if UNITY_EDITOR
 namespace Noys.Comms
 {
+    /// <summary>
+    /// Editor only. The global switch for event channel debug logs, and a helper that finds
+    /// which class fired a channel.
+    ///
+    /// The switch is the V_bool_DebugEventChannels asset in a Resources folder. Turn its value on
+    /// to log every channel that has Event Is Debuggable on. Without the asset, logging is off.
+    /// </summary>
     public static class DebugEventChannels
     {
         private static VariableDebugEventChannels _debug;
@@ -16,7 +22,7 @@ namespace Noys.Comms
             {
                 if (_debug == null)
                 {
-                    _debug = Resources.Load("V_bool_DebugEventChannels") as VariableDebugEventChannels;
+                    _debug = Resources.Load<VariableDebugEventChannels>("V_bool_DebugEventChannels");
                     if (_debug == null)
                     {
                         _debug = ScriptableObject.CreateInstance<VariableDebugEventChannels>();
@@ -29,22 +35,39 @@ namespace Noys.Comms
         }
 
         /// <summary>
-        /// Gets the name of the class that called RaiseEvent.
+        /// Returns the name of the class that fired the channel: the first class in the call stack
+        /// that isn't part of the event channel code. Slow (it reads the call stack), so it's only used
+        /// for debug logs, and only when no sender was passed to Invoke.
         /// </summary>
-        /// <returns>The name of the calling class.</returns>
         public static string GetCallerClassName()
         {
-            // Create a stack trace
-            StackTrace stackTrace = new StackTrace();
+            StackFrame[] frames = new StackTrace().GetFrames();
+            if (frames == null)
+            {
+                return "Unknown";
+            }
 
-            // Get the calling frame (2 levels back to exclude RaiseEvent and the StackTrace getter)
-            StackFrame callerFrame = stackTrace.GetFrame(2);
+            foreach (StackFrame frame in frames)
+            {
+                Type type = frame.GetMethod()?.DeclaringType;
+                if (type == null ||
+                    type == typeof(DebugEventChannels) ||
+                    typeof(EventChannelBase).IsAssignableFrom(type))
+                {
+                    continue;
+                }
 
-            // Get the calling method
-            var method = callerFrame.GetMethod();
+                // Lambdas and async methods live in hidden classes named like "<>c";
+                // report the class that contains them.
+                while (type.Name.StartsWith("<") && type.DeclaringType != null)
+                {
+                    type = type.DeclaringType;
+                }
 
-            // Get the name of the class where the calling method is located
-            return method.DeclaringType?.Name ?? "Unknown";
+                return type.Name;
+            }
+
+            return "Unknown";
         }
     }
 }

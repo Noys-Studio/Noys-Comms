@@ -1,7 +1,5 @@
-using System;
 using UnityEditor;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Noys.Comms
 {
@@ -47,32 +45,9 @@ namespace Noys.Comms
 
         private static void DrawCurrentValue(VariableBase variable)
         {
-            Type type = variable.ValueType;
-            object current = variable.CurrentValueAsObject;
-            const string label = "Current Value";
-
             EditorGUI.BeginChangeCheck();
-            object newValue;
-
-            if (type == typeof(int)) newValue = EditorGUILayout.IntField(label, (int)current);
-            else if (type == typeof(long)) newValue = EditorGUILayout.LongField(label, (long)current);
-            else if (type == typeof(float)) newValue = EditorGUILayout.FloatField(label, (float)current);
-            else if (type == typeof(double)) newValue = EditorGUILayout.DoubleField(label, (double)current);
-            else if (type == typeof(bool)) newValue = EditorGUILayout.Toggle(label, (bool)current);
-            else if (type == typeof(string)) newValue = EditorGUILayout.TextField(label, (string)current);
-            else if (type == typeof(Vector2)) newValue = EditorGUILayout.Vector2Field(label, (Vector2)current);
-            else if (type == typeof(Vector3)) newValue = EditorGUILayout.Vector3Field(label, (Vector3)current);
-            else if (type == typeof(Color)) newValue = EditorGUILayout.ColorField(label, (Color)current);
-            else if (type.IsEnum) newValue = EditorGUILayout.EnumPopup(label, (Enum)current);
-            else if (typeof(Object).IsAssignableFrom(type))
-                newValue = EditorGUILayout.ObjectField(label, current as Object, type, true);
-            else
-            {
-                // Other types can't be edited here; show them as text.
-                EditorGUILayout.LabelField(label, current != null ? current.ToString() : "null");
-                EditorGUI.EndChangeCheck();
-                return;
-            }
+            // Types the field can't edit are shown as text.
+            object newValue = InspectorValueField.Draw("Current Value", variable.ValueType, variable.CurrentValueAsObject);
 
             if (EditorGUI.EndChangeCheck())
             {
