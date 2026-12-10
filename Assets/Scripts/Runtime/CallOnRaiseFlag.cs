@@ -1,58 +1,49 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Noys.Comms
 {
+    /// <summary>
+    /// Base for components that do something at chosen moments of their lifecycle:
+    /// Awake, OnEnable, Start, OnDisable and/or OnDestroy. Pick the moments in the Inspector
+    /// (Raise Event), and put the work in OnRaiseFlag.
+    /// </summary>
     public abstract class CallOnRaiseFlag : MonoBehaviour
     {
+        [Tooltip("When OnRaiseFlag runs. You can pick more than one.")]
         [SerializeField] private RaiseFlag _raiseEvent = RaiseFlag.Awake;
 
-        private void Awake()
+        // If you override these in a subclass, call the base method.
+        protected virtual void Awake()
         {
             if (HasEventFlag(RaiseFlag.Awake)) OnRaiseFlag();
         }
 
-        private void OnEnable()
+        protected virtual void OnEnable()
         {
             if (HasEventFlag(RaiseFlag.OnEnable)) OnRaiseFlag();
         }
 
-        private void Start()
+        protected virtual void Start()
         {
             if (HasEventFlag(RaiseFlag.Start)) OnRaiseFlag();
         }
 
-        private void FixedUpdate()
-        {
-            if (HasEventFlag(RaiseFlag.FixedUpdate)) OnRaiseFlag();
-        }
-
-        private void Update()
-        {
-            if (HasEventFlag(RaiseFlag.Update)) OnRaiseFlag();
-        }
-
-        private void LateUpdate()
-        {
-            if (HasEventFlag(RaiseFlag.LateUpdate)) OnRaiseFlag();
-        }
-
-        private void OnDisable()
+        protected virtual void OnDisable()
         {
             if (HasEventFlag(RaiseFlag.OnDisable)) OnRaiseFlag();
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             if (HasEventFlag(RaiseFlag.OnDestroy)) OnRaiseFlag();
         }
 
+        /// <summary>The work to do at the chosen moments.</summary>
+        protected abstract void OnRaiseFlag();
+
         private bool HasEventFlag(RaiseFlag flag)
         {
-            return ((_raiseEvent & flag) == flag);
+            return (_raiseEvent & flag) == flag;
         }
-
-        protected abstract void OnRaiseFlag();
     }
 }

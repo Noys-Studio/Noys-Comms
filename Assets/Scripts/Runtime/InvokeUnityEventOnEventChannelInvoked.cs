@@ -1,28 +1,45 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
-namespace Noys.Comms {
+namespace Noys.Comms
+{
+    /// <summary>
+    /// Invokes a UnityEvent every time an EventChannelVoid fires, while this component is enabled.
+    /// Lets you react to a channel (e.g. DayStarted) in the Inspector without writing a script.
+    /// </summary>
     public class InvokeUnityEventOnEventChannelInvoked : MonoBehaviour
     {
         [Header("Listening on")]
-        [SerializeField]
-        private EventChannelVoid _eventChannel;
+        [Tooltip("The channel to listen to.")]
+        [SerializeField] private EventChannelVoid _eventChannel;
 
-        public UnityEvent OnEventChannelInvoked;
+        [FormerlySerializedAs("OnEventChannelInvoked")]
+        [Tooltip("Invoked every time the channel fires.")]
+        [SerializeField] private UnityEvent _onEventChannelInvoked = new UnityEvent();
+
+        /// <summary>The event invoked every time the channel fires. Add or remove listeners from code here.</summary>
+        public UnityEvent OnEventChannelInvoked => _onEventChannelInvoked;
 
         private void OnEnable()
         {
-            _eventChannel.AddListener(CallUnityEvent);
+            if (_eventChannel != null)
+            {
+                _eventChannel.AddListener(CallUnityEvent);
+            }
         }
 
         private void OnDisable()
         {
-            _eventChannel.RemoveListener(CallUnityEvent);
+            if (_eventChannel != null)
+            {
+                _eventChannel.RemoveListener(CallUnityEvent);
+            }
         }
 
         private void CallUnityEvent()
         {
-            OnEventChannelInvoked?.Invoke();
+            _onEventChannelInvoked?.Invoke();
         }
     }
 }
