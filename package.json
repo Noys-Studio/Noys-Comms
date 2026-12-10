@@ -1,0 +1,14 @@
+{
+    "name": "com.noysstudio.comms",
+    "version": "1.0.0",
+    "displayName": "Noys Comms",
+    "description": "ScriptableObject-based communication for Unity. Event channels, shared Variables and RuntimeSets let systems talk to each other without direct references. Includes windows that generate typed channels, Variables and sets, an Event Channel Monitor, and Inspectors to raise events and watch values during Play.",
+    "unity": "6000.0",
+    "keywords": [
+        "events",
+        "event channel",
+        "scriptable objects",
+        "architecture",
+        "decoupling"
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "name": "Noys.Comms.Editor",
+    "rootNamespace": "Noys.Comms",
+    "references": [
+        "Noys.Comms"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
