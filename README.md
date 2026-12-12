@@ -6,6 +6,8 @@ Written by Ramis Lao.
 
 Systems talk to each other through assets instead of direct references. A coin doesn't need to know about the score, the UI or the sound manager: it raises a "coin collected" channel, and whoever cares listens. Scenes and prefabs stay independent, and you can wire, test and debug the connections in the Inspector.
 
+![Generating a Variable type: the window checks the type before writing any file](Docs~/generator-window.gif)
+
 ## Features
 
 - **Event channels.** An asset that carries an event, with or without a value. Any script can raise it; any script can listen.
